@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Meal History - GetFit{% endblock %}
+
+{% block content %}
+<div class="history-container">
+    <div class="card fade-in">
+        <div class="card-header">
+            <h1 class="card-title">Meal History</h1>
+            <p class="card-subtitle">Your nutrition tracking history</p>
+        </div>
+
+        {% if logs %}
+        {% for log in logs %}
+        <div class="day-log"
+            style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1.5rem;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+                <div>
+                    <h3 style="color: var(--primary-light); margin-bottom: 0.25rem;">{{ log.date|date:"F d, Y" }}</h3>
+                    <p class="text-muted" style="font-size: 0.9rem;">{{ log.meals.count }} meal{{
+                        log.meals.count|pluralize }}</p>
+                </div>
+                <div class="text-right">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary);">
+                        {{ log.total_calories|floatformat:0 }} cal
+                    </div>
+                    <div style="color: var(--text-muted); font-size: 0.85rem;">
+                        of {{ log.target_calories|floatformat:0 }} target
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-3 mb-3">
+                <div style="text-align: center; padding: 1rem; background: var(--bg-tertiary); border-radius: 0.5rem;">
+                    <div style="color: #ef4444; font-weight: 600;">{{ log.total_protein|floatformat:1 }}g</div>
+                    <div style="color: var(--text-muted); font-size: 0.85rem;">Protein</div>
+                </div>
+                <div style="text-align: center; padding: 1rem; background: var(--bg-tertiary); border-radius: 0.5rem;">
+                    <div style="color: #3b82f6; font-weight: 600;">{{ log.total_carbs|floatformat:1 }}g</div>
+                    <div style="color: var(--text-muted); font-size: 0.85rem;">Carbs</div>
+                </div>
+                <div style="text-align: center; padding: 1rem; background: var(--bg-tertiary); border-radius: 0.5rem;">
+                    <div style="color: #10b981; font-weight: 600;">{{ log.total_fats|floatformat:1 }}g</div>
+                    <div style="color: var(--text-muted); font-size: 0.85rem;">Fats</div>
+                </div>
+            </div>
+
+            {% if log.meals.all %}
+            <details style="margin-top: 1rem;">
+                <summary style="cursor: pointer; color: var(--primary-light); font-weight: 500; padding: 0.5rem;">
+                    View Meals
+                </summary>
+                <div style="margin-top: 1rem;">
+                    {% for meal in log.meals.all %}
+                    <div
+                        style="padding: 0.75rem; background: var(--bg-primary); border-radius: 0.5rem; margin-bottom: 0.5rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong>{{ meal.meal_name }}</strong>
+                                <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 0.5rem;">
+                                    ({{ meal.get_meal_type_display }})
+                                </span>
+                            </div>
+                            <div style="color: var(--primary-light); font-weight: 600;">
+                                {{ meal.calories|floatformat:0 }} cal
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </details>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-center" style="padding: 3rem;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">📊</div>
+            <h3 style="color: var(--text-secondary); margin-bottom: 0.5rem;">No history yet</h3>
+            <p class="text-muted">Start tracking your meals to see your history!</p>
+            <a href="{% url 'tracker_dashboard' %}" class="btn btn-primary mt-3">Go to Tracker</a>
+        </div>
+        {% endif %}
+
+        <div class="text-center mt-4">
+            <a href="{% url 'tracker_dashboard' %}" class="btn btn-secondary">Back to Tracker</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

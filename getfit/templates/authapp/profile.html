@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - GetFit{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="card fade-in">
+        <div class="card-header">
+            <h1 class="card-title">Your Profile</h1>
+            <p class="card-subtitle">Update your fitness information</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="age" class="form-label">Age</label>
+                    <input type="number" id="age" name="age" class="form-input" value="{{ profile.age|default:'' }}"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="gender" class="form-label">Gender</label>
+                    <select id="gender" name="gender" class="form-select" required>
+                        <option value="">Select Gender</option>
+                        <option value="male" {% if profile.gender|lower == "male" %}selected{% endif %}>Male</option>
+                        <option value="female" {% if profile.gender|lower == "female" %}selected{% endif %}>Female</option>
+                        <option value="other" {% if profile.gender|lower == "other" %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="height" class="form-label">Height (cm)</label>
+                    <input type="number" step="0.1" id="height" name="height" class="form-input"
+                        value="{{ profile.height|default:'' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="weight" class="form-label">Weight (kg)</label>
+                    <input type="number" step="0.1" id="weight" name="weight" class="form-input"
+                        value="{{ profile.weight|default:'' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="activity_level" class="form-label">Activity Level</label>
+                    <select id="activity_level" name="activity_level" class="form-select" required>
+                        <option value="">Select Activity Level</option>
+                        <option value="sedentary" {% if profile.activity_level|lower == "sedentary" %}selected{% endif %}>
+                            Sedentary</option>
+                        <option value="light" {% if profile.activity_level|lower == "light" %}selected{% endif %}>Lightly Active
+                        </option>
+                        <option value="moderate" {% if profile.activity_level|lower == "moderate" %}selected{% endif %}>
+                            Moderately Active</option>
+                        <option value="very" {% if profile.activity_level|lower == "very" %}selected{% endif %}>Very Active
+                        </option>
+                        <option value="extra" {% if profile.activity_level|lower == "extra" %}selected{% endif %}>Extra Active
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fitness_goal" class="form-label">Fitness Goal</label>
+                    <select id="fitness_goal" name="fitness_goal" class="form-select" required>
+                        <option value="">Select Goal</option>
+                        <option value="lose" {% if profile.fitness_goal|lower == "lose" %}selected{% endif %}>Lose Weight
+                        </option>
+                        <option value="maintain" {% if profile.fitness_goal|lower == "maintain" %}selected{% endif %}>Maintain
+                            Weight</option>
+                        <option value="gain" {% if profile.fitness_goal|lower == "gain" %}selected{% endif %}>Gain Muscle
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="target_weight" class="form-label">Target Weight (kg)</label>
+                    <input type="number" step="0.1" id="target_weight" name="target_weight" class="form-input"
+                        value="{{ profile.target_weight|default:'' }}">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block mt-3">Update Profile</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

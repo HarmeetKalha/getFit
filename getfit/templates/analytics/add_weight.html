@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Weight - GetFit{% endblock %}
+
+{% block content %}
+<div class="add-weight-container" style="max-width: 500px; margin: 0 auto;">
+    <div class="card fade-in">
+        <div class="card-header">
+            <h1 class="card-title">Add Weight Entry</h1>
+            <p class="card-subtitle">Track your weight progress for ML-powered analytics</p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="weight" class="form-label">Weight (kg)</label>
+                <input type="number" step="0.1" id="weight" name="weight" class="form-input" placeholder="e.g., 75.5" required autofocus>
+            </div>
+            
+            <div class="form-group">
+                <label for="date" class="form-label">Date</label>
+                <input type="date" id="date" name="date" class="form-input" value="{{ today|date:'Y-m-d' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="notes" class="form-label">Notes (optional)</label>
+                <textarea id="notes" name="notes" class="form-textarea" placeholder="Any notes about your progress..." rows="3"></textarea>
+            </div>
+            
+            <div style="background: var(--bg-secondary); border-left: 3px solid var(--primary-color); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">
+                    💡 <strong>Tip:</strong> Track your weight at the same time each day (preferably morning) for the most accurate ML predictions!
+                </p>
+            </div>
+            
+            <div class="grid grid-2">
+                <a href="{% url 'analytics_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Add Entry</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

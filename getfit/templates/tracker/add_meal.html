@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Meal - GetFit{% endblock %}
+
+{% block content %}
+<div class="add-meal-container" style="max-width: 600px; margin: 0 auto;">
+    <div class="card fade-in">
+        <div class="card-header">
+            <h1 class="card-title">Add Meal</h1>
+            <p class="card-subtitle">Log your nutrition intake</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="meal_name" class="form-label">Meal Name</label>
+                <input type="text" id="meal_name" name="meal_name" class="form-input" placeholder="e.g., Chicken Salad"
+                    required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="meal_type" class="form-label">Meal Type</label>
+                <select id="meal_type" name="meal_type" class="form-select" required>
+                    <option value="breakfast">Breakfast</option>
+                    <option value="lunch">Lunch</option>
+                    <option value="dinner">Dinner</option>
+                    <option value="snack">Snack</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="calories" class="form-label">Calories</label>
+                <input type="number" step="0.1" id="calories" name="calories" class="form-input" placeholder="e.g., 450"
+                    required>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="form-group">
+                    <label for="protein" class="form-label">Protein (g)</label>
+                    <input type="number" step="0.1" id="protein" name="protein" class="form-input"
+                        placeholder="e.g., 30">
+                </div>
+
+                <div class="form-group">
+                    <label for="carbs" class="form-label">Carbs (g)</label>
+                    <input type="number" step="0.1" id="carbs" name="carbs" class="form-input" placeholder="e.g., 45">
+                </div>
+
+                <div class="form-group">
+                    <label for="fats" class="form-label">Fats (g)</label>
+                    <input type="number" step="0.1" id="fats" name="fats" class="form-input" placeholder="e.g., 15">
+                </div>
+            </div>
+
+            <div class="grid grid-2 mt-3">
+                <a href="{% url 'tracker_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-success">Add Meal</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

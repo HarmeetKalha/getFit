@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics - GetFit{% endblock %}
+
+{% block content %}
+<div class="analytics-container">
+    <div class="card fade-in">
+        <div class="card-header">
+            <h1 class="card-title">Analytics & ML Predictions</h1>
+            <p class="card-subtitle">Track your progress with machine learning-powered insights</p>
+        </div>
+        
+        <div class="grid grid-2 mb-4">
+            <a href="{% url 'add_weight' %}" class="btn btn-success">+ Add Weight Entry</a>
+            <a href="{% url 'generate_prediction' %}" class="btn btn-primary">🔮 Generate ML Prediction</a>
+        </div>
+
+        {% if analysis_summary %}
+        <!-- Analysis Summary -->
+        <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; margin-bottom: 2rem;">
+            <h2 style="color: white; margin-bottom: 1.5rem; text-align: center;">📊 Your Progress Summary</h2>
+            
+            <div class="grid grid-4 mb-3">
+                <div style="text-align: center; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 0.75rem; backdrop-filter: blur(10px);">
+                    <div style="font-size: 2rem; font-weight: 700; color: white;">{{ analysis_summary.total_entries }}</div>
+                    <div style="color: rgba(255,255,255,0.9); font-size: 0.9rem; margin-top: 0.5rem;">Weight Entries</div>
+                </div>
+                
+                <div style="text-align: center; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 0.75rem; backdrop-filter: blur(10px);">
+                    <div style="font-size: 2rem; font-weight: 700; color: white;">{{ analysis_summary.tracking_days }}</div>
+                    <div style="color: rgba(255,255,255,0.9); font-size: 0.9rem; margin-top: 0.5rem;">Days Tracked</div>
+                </div>
+                
+                <div style="text-align: center; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 0.75rem; backdrop-filter: blur(10px);">
+                    <div style="font-size: 2rem; font-weight: 700; color: {% if analysis_summary.total_change < 0 %}#10b981{% elif analysis_summary.total_change > 0 %}#ef4444{% else %}white{% endif %};">
+                        {{ analysis_summary.total_change|floatformat:1 }} kg
+                    </div>
+                    <div style="color: rgba(255,255,255,0.9); font-size: 0.9rem; margin-top: 0.5rem;">Total Change</div>
+                </div>
+                
+                <div style="text-align: center; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 0.75rem; backdrop-filter: blur(10px);">
+                    <div style="font-size: 2rem; font-weight: 700; color: white;">{{ analysis_summary.confidence|floatformat:0 }}%</div>
+                    <div style="color: rgba(255,255,255,0.9); font-size: 0.9rem; margin-top: 0.5rem;">Confidence</div>
+                </div>
+            </div>
+            
+            <!-- Insights -->
+            <div style="background: rgba(255,255,255,0.1); border-radius: 0.75rem; padding: 1.5rem; backdrop-filter: blur(10px);">
+                <h3 style="color: white; font-size: 1.1rem; margin-bottom: 1rem;">💡 Key Insights</h3>
+                <div style="display: grid; gap: 0.75rem;">
+                    {% for insight in analysis_summary.insights %}
+                    <div style="color: white; font-size: 0.95rem; padding: 0.75rem; background: rgba(255,255,255,0.05); border-radius: 0.5rem; border-left: 3px solid #10b981;">
+                        {{ insight }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if latest_prediction %}
+        <!-- Latest ML Prediction -->
+        <div class="prediction-card" style="background: var(--bg-secondary); border: 2px solid var(--primary-color); border-radius: 1rem; padding: 2rem; margin-bottom: 2rem;">
+            <h2 style="color: var(--primary-light); margin-bottom: 1.5rem; text-align: center;">
+                {% if latest_prediction.will_achieve %}✅{% else %}⚠️{% endif %} Latest ML Prediction
+            </h2>
+            
+            <div class="grid grid-2 mb-3">
+                <div class="stat-card">
+                    <div class="stat-value" style="font-size: 2rem;">
+                        {% if latest_prediction.will_achieve %}Yes{% else %}Needs Adjustment{% endif %}
+                    </div>
+                    <div class="stat-label">Will Achieve Goal?</div>
+                </div>
+                
+                {% if latest_prediction.predicted_date %}
+                <div class="stat-card">
+                    <div class="stat-value" style="font-size: 1.5rem;">
+                        {{ latest_prediction.predicted_date|date:"M d, Y" }}
+                    </div>
+                    <div class="stat-label">Predicted Achievement Date</div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div style="background: var(--bg-tertiary); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1rem;">
+                <h3 style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 0.75rem;">📊 Current Trend</h3>
+                <p style="color: var(--text-primary);">{{ latest_prediction.current_trend }}</p>
+            </div>
+            
+            <div style="background: var(--bg-tertiary); border-radius: 0.75rem; padding: 1.5rem;">
+                <h3 style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 0.75rem;">💡 ML Recommendations</h3>
+                <p style="color: var(--text-primary);">{{ latest_prediction.recommendations }}</p>
+            </div>
+            
+            <div style="text-align: center; margin-top: 1rem; color: var(--text-muted); font-size: 0.85rem;">
+                Confidence Score: {{ latest_prediction.confidence_score|floatformat:2 }} | 
+                Generated on {{ latest_prediction.created_at|date:"M d, Y" }}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if graphs %}
+        <!-- ML-Generated Graphs -->
+        <div class="graphs-section">
+            <h2 style="color: var(--primary-light); margin-bottom: 1.5rem; text-align: center;">📈 Machine Learning Analytics</h2>
+            
+            {% if graphs.weight_progress %}
+            <div class="graph-card" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 1rem; padding: 2rem; margin-bottom: 2rem;">
+                <h3 style="color: var(--primary-light); margin-bottom: 1rem;">Weight Progress with Linear Regression Trend</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
+                    This graph uses <strong>scikit-learn's LinearRegression</strong> to analyze your weight trend and predict future progress based on your historical data.
+                </p>
+                <img src="data:image/png;base64,{{ graphs.weight_progress }}" alt="Weight Progress Graph" style="width: 100%; border-radius: 0.5rem;">
+            </div>
+            {% endif %}
+            
+            {% if graphs.weekly_change %}
+            <div class="graph-card" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 1rem; padding: 2rem; margin-bottom: 2rem;">
+                <h3 style="color: var(--primary-light); margin-bottom: 1rem;">Weekly Weight Change Analysis</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
+                    Visualizes your week-to-week weight changes. <span style="color: #10b981;">Green bars</span> indicate weight loss, <span style="color: #ef4444;">red bars</span> indicate weight gain. Healthy weight change is 0.5-1 kg per week.
+                </p>
+                <img src="data:image/png;base64,{{ graphs.weekly_change }}" alt="Weekly Change Graph" style="width: 100%; border-radius: 0.5rem;">
+            </div>
+            {% endif %}
+            
+            {% if graphs.prediction_forecast %}
+            <div class="graph-card" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 1rem; padding: 2rem; margin-bottom: 2rem;">
+                <h3 style="color: var(--primary-light); margin-bottom: 1rem;">90-Day ML Prediction Forecast</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
+                    Using <strong>machine learning regression models</strong>, this forecast predicts your weight trajectory for the next 90 days based on your current trend. The shaded area shows the gap between your predicted path and target weight.
+                </p>
+                <img src="data:image/png;base64,{{ graphs.prediction_forecast }}" alt="Prediction Forecast Graph" style="width: 100%; border-radius: 0.5rem;">
+            </div>
+            {% endif %}
+            
+            {% if graphs.bmi_trend %}
+            <div class="graph-card" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 1rem; padding: 2rem; margin-bottom: 2rem;">
+                <h3 style="color: var(--primary-light); margin-bottom: 1rem;">BMI Trend Analysis</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
+                    Tracks your Body Mass Index (BMI) over time with color-coded health zones: <span style="color: #3b82f6;">Underweight</span>, <span style="color: #10b981;">Normal</span>, <span style="color: #f59e0b;">Overweight</span>, and <span style="color: #ef4444;">Obese</span>.
+                </p>
+                <img src="data:image/png;base64,{{ graphs.bmi_trend }}" alt="BMI Trend Graph" style="width: 100%; border-radius: 0.5rem;">
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% if weight_data %}
+        <!-- Weight History Table -->
+        <div class="weight-history">
+            <h2 style="color: var(--primary-light); margin-bottom: 1rem;">📋 Weight History</h2>
+            
+            <div class="grid grid-3">
+                {% for entry in weight_data %}
+                <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1.5rem; text-align: center; position: relative;">
+                    <!-- Delete button -->
+                    <form method="post" action="{% url 'delete_weight' entry.id %}" style="position: absolute; top: 0.5rem; right: 0.5rem;" onsubmit="return confirm('Are you sure you want to delete this weight entry?');">
+                        {% csrf_token %}
+                        <button type="submit" style="background: #ef4444; color: white; border: none; border-radius: 0.375rem; padding: 0.25rem 0.5rem; cursor: pointer; font-size: 0.75rem; transition: background 0.2s;" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'">
+                            🗑️ Delete
+                        </button>
+                    </form>
+                    
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--primary-light); margin-bottom: 0.5rem;">
+                        {{ entry.weight|floatformat:1 }} kg
+                    </div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">
+                        {{ entry.date|date:"M d, Y" }}
+                    </div>
+                    {% if entry.notes %}
+                    <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.85rem;">
+                        {{ entry.notes }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="text-center" style="padding: 3rem; background: var(--bg-secondary); border-radius: 0.75rem; border: 1px solid var(--border-color);">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">📈</div>
+            <h3 style="color: var(--text-secondary); margin-bottom: 0.5rem;">No weight data yet</h3>
+            <p class="text-muted">Start tracking your weight to see ML-powered analytics and predictions!</p>
+            <a href="{% url 'add_weight' %}" class="btn btn-primary mt-3">Add Your First Weight Entry</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

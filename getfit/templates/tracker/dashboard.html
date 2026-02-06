@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Meal Tracker - GetFit{% endblock %}
+
+{% block content %}
+<div class="tracker-container">
+    <div class="card fade-in">
+        <div class="card-header">
+            <h1 class="card-title">Meal Tracker - {{ today|date:"F d, Y" }}</h1>
+            <p class="card-subtitle">Track your daily nutrition and hit your goals</p>
+        </div>
+
+        <!-- Progress Overview -->
+        <div class="progress-overview mb-4">
+            <div class="grid grid-2">
+                <div class="stat-card">
+                    <div class="stat-value">{{ daily_log.total_calories|floatformat:0 }}</div>
+                    <div class="stat-label">Calories Consumed</div>
+                    <p class="text-muted" style="font-size: 0.85rem;">of {{ daily_log.target_calories|floatformat:0 }}
+                        target</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-value">{{ daily_log.calories_percentage|floatformat:0 }}%</div>
+                    <div class="stat-label">Daily Progress</div>
+                    <p class="text-muted" style="font-size: 0.85rem;">{{ meals|length }} meal{{ meals|length|pluralize }} logged</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Macro Progress Bars -->
+        <div class="macro-progress mb-4">
+            <h3 style="color: var(--primary-light); margin-bottom: 1rem;">Macro Breakdown</h3>
+
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span class="progress-label">🥩 Protein</span>
+                    <span class="progress-value">{{ daily_log.total_protein|floatformat:1 }}g / {{ daily_log.target_protein|floatformat:1 }}g</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill"
+                        style="width: {{ daily_log.protein_percentage }}%; background: linear-gradient(90deg, #ef4444, #dc2626);">
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span class="progress-label">🍞 Carbs</span>
+                    <span class="progress-value">{{ daily_log.total_carbs|floatformat:1 }}g / {{ daily_log.target_carbs|floatformat:1 }}g</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill"
+                        style="width: {{ daily_log.carbs_percentage }}%; background: linear-gradient(90deg, #3b82f6, #2563eb);">
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span class="progress-label">🥑 Fats</span>
+                    <span class="progress-value">{{ daily_log.total_fats|floatformat:1 }}g / {{ daily_log.target_fats|floatformat:1 }}g</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill"
+                        style="width: {{ daily_log.fats_percentage }}%; background: linear-gradient(90deg, #10b981, #059669);">
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span class="progress-label">🔥 Total Calories</span>
+                    <span class="progress-value">{{ daily_log.total_calories|floatformat:0 }} / {{ daily_log.target_calories|floatformat:0 }} cal</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ daily_log.calories_percentage }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Meal Button -->
+        <div class="text-center mb-4">
+            <a href="{% url 'add_meal' %}" class="btn btn-success">+ Add Meal</a>
+            <a href="{% url 'meal_history' %}" class="btn btn-secondary">View History</a>
+        </div>
+
+        <!-- Today's Meals -->
+        <div class="meals-list">
+            <h3 style="color: var(--primary-light); margin-bottom: 1rem;">Today's Meals</h3>
+
+            {% if meals %}
+            <div class="grid grid-2">
+                {% for meal in meals %}
+                <div class="meal-card"
+                    style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1.5rem; position: relative;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                        <div>
+                            <h4 style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.25rem;">
+                                {{ meal.meal_name }}
+                            </h4>
+                            <span
+                                style="display: inline-block; padding: 0.25rem 0.75rem; background: var(--bg-tertiary); border-radius: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+                                {{ meal.get_meal_type_display }}
+                            </span>
+                        </div>
+                        <a href="{% url 'delete_meal' meal.id %}" onclick="return confirm('Delete this meal?')"
+                            style="color: var(--danger-color); text-decoration: none; font-size: 1.25rem;">×</a>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+                        <div>
+                            <div style="color: var(--text-muted); font-size: 0.85rem;">Calories</div>
+                            <div style="color: var(--primary-light); font-weight: 600;">{{ meal.calories|floatformat:0 }} cal</div>
+                        </div>
+                        <div>
+                            <div style="color: var(--text-muted); font-size: 0.85rem;">Protein</div>
+                            <div style="color: #ef4444; font-weight: 600;">{{ meal.protein|floatformat:1 }}g</div>
+                        </div>
+                        <div>
+                            <div style="color: var(--text-muted); font-size: 0.85rem;">Carbs</div>
+                            <div style="color: #3b82f6; font-weight: 600;">{{ meal.carbs|floatformat:1 }}g</div>
+                        </div>
+                        <div>
+                            <div style="color: var(--text-muted); font-size: 0.85rem;">Fats</div>
+                            <div style="color: #10b981; font-weight: 600;">{{ meal.fats|floatformat:1 }}g</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1rem; color: var(--text-muted); font-size: 0.85rem;">
+                        {{ meal.time|date:"g:i A" }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center"
+                style="padding: 3rem; background: var(--bg-secondary); border-radius: 0.75rem; border: 1px solid var(--border-color);">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🍽️</div>
+                <h3 style="color: var(--text-secondary); margin-bottom: 0.5rem;">No meals logged yet</h3>
+                <p class="text-muted">Start tracking your nutrition by adding your first meal!</p>
+                <a href="{% url 'add_meal' %}" class="btn btn-primary mt-3">Add Your First Meal</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
