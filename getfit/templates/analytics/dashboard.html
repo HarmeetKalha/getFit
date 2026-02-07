@@ -58,47 +58,6 @@
         </div>
         {% endif %}
 
-        {% if latest_prediction %}
-        <!-- Latest ML Prediction -->
-        <div class="prediction-card" style="background: var(--bg-secondary); border: 2px solid var(--primary-color); border-radius: 1rem; padding: 2rem; margin-bottom: 2rem;">
-            <h2 style="color: var(--primary-light); margin-bottom: 1.5rem; text-align: center;">
-                {% if latest_prediction.will_achieve %}✅{% else %}⚠️{% endif %} Latest ML Prediction
-            </h2>
-            
-            <div class="grid grid-2 mb-3">
-                <div class="stat-card">
-                    <div class="stat-value" style="font-size: 2rem;">
-                        {% if latest_prediction.will_achieve %}Yes{% else %}Needs Adjustment{% endif %}
-                    </div>
-                    <div class="stat-label">Will Achieve Goal?</div>
-                </div>
-                
-                {% if latest_prediction.predicted_date %}
-                <div class="stat-card">
-                    <div class="stat-value" style="font-size: 1.5rem;">
-                        {{ latest_prediction.predicted_date|date:"M d, Y" }}
-                    </div>
-                    <div class="stat-label">Predicted Achievement Date</div>
-                </div>
-                {% endif %}
-            </div>
-            
-            <div style="background: var(--bg-tertiary); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1rem;">
-                <h3 style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 0.75rem;">📊 Current Trend</h3>
-                <p style="color: var(--text-primary);">{{ latest_prediction.current_trend }}</p>
-            </div>
-            
-            <div style="background: var(--bg-tertiary); border-radius: 0.75rem; padding: 1.5rem;">
-                <h3 style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 0.75rem;">💡 ML Recommendations</h3>
-                <p style="color: var(--text-primary);">{{ latest_prediction.recommendations }}</p>
-            </div>
-            
-            <div style="text-align: center; margin-top: 1rem; color: var(--text-muted); font-size: 0.85rem;">
-                Confidence Score: {{ latest_prediction.confidence_score|floatformat:2 }} | 
-                Generated on {{ latest_prediction.created_at|date:"M d, Y" }}
-            </div>
-        </div>
-        {% endif %}
 
         {% if graphs %}
         <!-- ML-Generated Graphs -->
